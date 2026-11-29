@@ -265,6 +265,8 @@
     "History", "Biography", "Musical", "Short", "Reality", "Talk",
     "Vmax", "JAV", "Hentai"
   ];
+  // Adult catalog labels always sit after mainstream genres (Netflix-style Movie tab).
+  var ADULT_GENRES = { "Vmax": 1, "JAV": 1, "Hentai": 1, "Adult": 1 };
   function genresSorted(pool) {
     var counts = {};
     pool.forEach(function (i) {
@@ -274,13 +276,18 @@
       });
     });
     return Object.keys(counts).sort(function (a, b) {
-      var d = (counts[b] || 0) - (counts[a] || 0);
-      if (d) return d;
+      // Adult genres (Vmax/JAV/Hentai) always last — never on top of Movie tab
+      var aa = ADULT_GENRES[a] ? 1 : 0;
+      var ab = ADULT_GENRES[b] ? 1 : 0;
+      if (aa !== ab) return aa - ab;
+      // Mainstream: fixed professional order first, then count as tie-break
       var ia = GENRE_PRIORITY.indexOf(a);
       var ib = GENRE_PRIORITY.indexOf(b);
       if (ia < 0) ia = 900;
       if (ib < 0) ib = 900;
       if (ia !== ib) return ia - ib;
+      var d = (counts[b] || 0) - (counts[a] || 0);
+      if (d) return d;
       return a.localeCompare(b);
     });
   }
