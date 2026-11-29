@@ -237,7 +237,13 @@
   function byCategory(list, c) {
     c = dataCat(c);
     return list.filter(function (i) {
-      if (i.category) return i.category === c;
+      // Multi-category: item can appear in Movie + Midnight (e.g. Vmax)
+      if (Array.isArray(i.categories) && i.categories.length) {
+        for (var k = 0; k < i.categories.length; k++) {
+          if (dataCat(i.categories[k]) === c || i.categories[k] === c) return true;
+        }
+      }
+      if (i.category) return i.category === c || dataCat(i.category) === c;
       return i.genre === c;
     });
   }
@@ -256,7 +262,8 @@
     "Action", "Adventure", "Animation", "Comedy", "Crime", "Drama",
     "Family", "Fantasy", "Horror", "Mystery", "Romance", "Sci-Fi",
     "Thriller", "War", "Western", "Documentary", "Music", "Sport",
-    "History", "Biography", "Musical", "Short", "Reality", "Talk"
+    "History", "Biography", "Musical", "Short", "Reality", "Talk",
+    "Vmax", "JAV", "Hentai"
   ];
   function genresSorted(pool) {
     var counts = {};
@@ -345,7 +352,14 @@
   }
   function relatedPool(it) {
     var cat = it.category || it.genre || "";
-    var same = S.all.filter(function (i) { return i.id !== it.id && (i.category === cat || i.genre === cat); });
+    var cats = Array.isArray(it.categories) ? it.categories : (cat ? [cat] : []);
+    var same = S.all.filter(function (i) {
+      if (i.id === it.id) return false;
+      if (cats.length && Array.isArray(i.categories) && i.categories.length) {
+        for (var k = 0; k < cats.length; k++) if (i.categories.indexOf(cats[k]) > -1) return true;
+      }
+      return i.category === cat || i.genre === cat;
+    });
     if (same.length < 12) {
       same = same.concat(S.all.filter(function (i) { return i.id !== it.id && same.indexOf(i) < 0; }));
     }
