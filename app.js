@@ -8,10 +8,10 @@
   var CFG = Object.assign({ DEMO_VIDEO: "", DEMO_SOURCES: [], HERO_SLIDES: 15, PAGE: 5, PREVIEW: 20, STEP: 20 }, window.TFP_CONFIG || {});
   var FILES = { categories: "data/categories.json", carousel: "data/carousel.json", video: "data/video.json", series: "data/series.json" };
   var PAGE = CFG.PAGE, PREVIEW = CFG.PREVIEW;
-  var TABS = ["Home", "Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "Russian Porn", "English", "JAV", "Indo"];
-  var HOME_ORDER = ["Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "Russian Porn", "English", "JAV", "Indo"];
+  var TABS = ["Home", "Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "English", "Russian Porn", "JAV", "Indo"];
+  var HOME_ORDER = ["Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "English", "Russian Porn", "JAV", "Indo"];
   // Categories that skip genre rows: carousel (10) + direct grid.
-  var DIRECT_CATS = ["Midnight", "Hentai", "Desi Porn", "Russian Porn", "English", "JAV", "Indo"];
+  var DIRECT_CATS = ["Midnight", "Hentai", "Desi Porn", "English", "Russian Porn", "JAV", "Indo"];
   // Tabs that show a compact 18+ badge (no "18+" text in the name).
   // Requests go through CFG.REQUEST_API (worker holds bot secrets)
   // Social links (owner can replace # later)
