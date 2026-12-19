@@ -35,7 +35,8 @@
   var S = {
     cats: [], all: [], byId: {}, carousel: [], views: {}, lim: {}, focus: null,
     tab: "Home", q: "", nav: "home", cur: null, season: 0, qIdx: 0, ep: 0, showAll: false,
-    dlTab: "Downloaded", hero: 0, timer: null, relatedTimer: null, relatedIdx: 0, sheetPick: null
+    dlTab: "Downloaded", hero: 0, timer: null, relatedTimer: null, relatedIdx: 0, sheetPick: null,
+    pornGenre: null
   };
   var $ = function (s) { return document.querySelector(s); };
 
@@ -434,7 +435,7 @@
     var y = window.scrollY; render(); window.scrollTo(0, y);
   }
   function allFor(key) {
-    // Home row "All" → open that category tab (genre rows), not expand in place.
+    // Home row "All" → open that category tab
     if (key && key.indexOf("H|") === 0) {
       var cat = key.slice(2);
       if (HOME_ORDER.indexOf(cat) > -1) {
@@ -445,6 +446,51 @@
         S.nav = "home";
         resetViewState();
         setNav("home");
+        renderTabs();
+        render();
+        window.scrollTo(0, 0);
+        pushHist(false);
+        return;
+      }
+    }
+    // Midnight genre "All" from ANY tab → activate Midnight category tab
+    if (key && (key === "C|Midnight" || /\|Midnight$/.test(key) || key.indexOf("|Midnight") > -1)) {
+      S.tab = "Midnight";
+      S.q = "";
+      var si2 = $("#searchInput");
+      if (si2) si2.value = "";
+      S.nav = "home";
+      resetViewState();
+      setNav("home");
+      renderTabs();
+      render();
+      window.scrollTo(0, 0);
+      pushHist(false);
+      return;
+    }
+    // Porn Vids genre All → stay on Porn Vids, focus single genre (carousel + all posts of that genre only)
+    if (key && key.indexOf("C|Porn Vids|") === 0) {
+      var g = key.slice("C|Porn Vids|".length);
+      if (g && g !== "Midnight") {
+        S.tab = "Porn Vids";
+        S.pornGenre = g;
+        S.focus = null;
+        S.lim = {};
+        S.q = "";
+        var si3 = $("#searchInput");
+        if (si3) si3.value = "";
+        S.nav = "home";
+        setNav("home");
+        renderTabs();
+        render();
+        window.scrollTo(0, 0);
+        pushHist(false);
+        return;
+      }
+      // Midnight under Porn Vids → real Midnight tab
+      if (g === "Midnight") {
+        S.tab = "Midnight";
+        resetViewState();
         renderTabs();
         render();
         window.scrollTo(0, 0);
@@ -464,7 +510,7 @@
     var cur = Math.min(S.lim[key] || PREVIEW, s.list.length);
     S.lim[key] = Math.min(cur + CFG.STEP, s.list.length);
     S.focus = key;
-    if (DIRECT_CATS.indexOf(S.tab) > -1 && key.indexOf("C|") === 0) {
+    if ((DIRECT_CATS.indexOf(S.tab) > -1 || (S.tab === "Porn Vids" && S.pornGenre)) && key.indexOf("C|") === 0) {
       renderTab();
       pushHist(false);
       return;
@@ -589,17 +635,55 @@
     if (!pool || !pool.length) return [];
     return shuffle(pool.slice()).slice(0, Math.min(n, pool.length));
   }
+
+  function skeletonGrid(n) {
+    n = n || 6;
+    var cards = "";
+    for (var i = 0; i < n; i++) {
+      cards += '<div class="vcard skel"><span class="vc-img skel-box"></span><span class="skel-line"></span><span class="skel-line short"></span></div>';
+    }
+    return '<div class="vgrid skel-grid">' + cards + '</div>';
+  }
+  function skeletonRelated() {
+    var slides = "";
+    for (var i = 0; i < 6; i++) slides += '<div class="rslide skel"><span class="rs-img skel-box"></span><span class="skel-line short"></span></div>';
+    return '<div class="sec-head"><h2>Related</h2></div><div class="related-car"><div class="related-track">' + slides + '</div></div>' +
+      '<div class="sec-head"><h2>More like this</h2></div>' + skeletonGrid(6);
+  }
+
   function renderTab() {
     var t = S.tab;
     // Porn Vids: top carousel = 15 random from any porn genre, then genre rows (Midnight last)
     if (t === "Porn Vids") {
+      // Focused genre mode: only that genre in carousel + grid, back returns to all genres
+      if (S.pornGenre) {
+        var g = S.pornGenre;
+        var pool = byCategory(S.all, g);
+        var heroItems = pickHero(pool, 15);
+        var heroIds = {};
+        heroItems.forEach(function (i) { heroIds[i.id] = true; });
+        var rest = pool.filter(function (i) { return !heroIds[i.id]; });
+        var key = "C|Porn Vids|" + g;
+        var lim = S.lim[key] || PREVIEW;
+        var shown = rest.slice(0, Math.min(lim, rest.length));
+        var more = rest.length > shown.length
+          ? '<div class="more-row"><button class="see-more" type="button" data-more="' + esc(key) + '">See more</button></div>'
+          : "";
+        S._directSec = sec(key, g, rest, PREVIEW, true);
+        var back = '<div class="reset-row"><button class="reset-focus" type="button" data-reset="porn">← Back to genres</button></div>';
+        $("#main").innerHTML = back + catHeroHTML(heroItems) +
+          (shown.length ? '<div class="sec-head"><h2>' + esc(g) + ' <small>' + pool.length + '</small></h2></div><div class="vgrid">' + shown.map(vcard).join("") + '</div>' + more : skeletonGrid(8));
+        S.hero = 0;
+        startHero();
+        return;
+      }
       var pornPool = S.all.filter(function (i) {
         var c = i.category || "";
         return PORN_SET[c] && c !== "Hentai";
       });
-      var heroItems = pickHero(pornPool, 15);
+      var heroItems2 = pickHero(pornPool, 15);
       var secs = tabSections();
-      $("#main").innerHTML = catHeroHTML(heroItems) + sectionsHTML(secs);
+      $("#main").innerHTML = catHeroHTML(heroItems2) + (secs.length ? sectionsHTML(secs) : skeletonGrid(8));
       S.hero = 0;
       startHero();
       return;
@@ -917,7 +1001,7 @@
     bar._epAnim = requestAnimationFrame(step);
   }
   function setNav(name) { document.querySelectorAll("[data-nav]").forEach(function (b) { b.classList.toggle("active", b.dataset.nav === name); }); }
-  function resetViewState() { S.lim = {}; S.focus = null; }
+  function resetViewState() { S.lim = {}; S.focus = null; S.pornGenre = null; }
 
   // ---- app history (phone back = previous in-app step) ----
   var HIST_SKIP = false;
@@ -1090,6 +1174,12 @@
     abortActiveResolve();
     var it = S.byId[id]; if (!it) return;
     countView(id);
+    // Soft skeleton on related area while swapping (prevents jarring layout jump)
+    var relHost = document.querySelector(".related-car, .vgrid");
+    if (document.body.classList.contains("in-player")) {
+      var detailExtra = document.getElementById("detailExtra");
+      if (detailExtra) detailExtra.innerHTML = skeletonRelated();
+    }
     S.cur = it;
     S.qIdx = 0;
     S.showAll = false;
@@ -1103,8 +1193,11 @@
       S.ep = 0;
     }
     syncWatchUrl();
-    renderDetail();
-    pushHist(false);
+    // Small delay so skeleton paints, then real related (YouTube-like feel)
+    requestAnimationFrame(function () {
+      renderDetail();
+      pushHist(false);
+    });
   }
   function renderDetail() {
     var it = S.cur, seasons = it.seasons || [], vers = it.versions || [];
@@ -1189,7 +1282,7 @@
           '<button class="pill" id="share" type="button">' + ic("share", 16) + '<span>Share</span></button>' +
           '<button class="pill dl-btn is-off" id="dlBtn" type="button" aria-label="Download" disabled>' + ic("download", 16) + '<span>Download</span></button></div>' +
         resources + epHtml +
-        relatedHTML(it) +
+        '<div id="detailExtra">' + relatedHTML(it) + '</div>' +
       '</div>';
     p.classList.remove("hidden");
     document.body.classList.add("in-player");
@@ -2298,7 +2391,14 @@
     if (e.target.closest("#loginBtn")) return toast("Login is not available in demo mode");
     if ((t = e.target.closest("[data-all]"))) return allFor(t.dataset.all);
     if ((t = e.target.closest("[data-more]"))) return moreFor(t.dataset.more);
-    if (e.target.closest("[data-reset]")) { S.focus = null; render(); pushHist(false); return; }
+    if (e.target.closest("[data-reset]")) {
+      var rb = e.target.closest("[data-reset]");
+      if (rb && rb.getAttribute("data-reset") === "porn") S.pornGenre = null;
+      S.focus = null;
+      render();
+      pushHist(false);
+      return;
+    }
     if ((t = e.target.closest("[data-id]"))) return openDetail(t.dataset.id);
     if ((t = e.target.closest("[data-tab]"))) {
       S.tab = t.dataset.tab; S.q = ""; $("#searchInput").value = ""; S.nav = "home";

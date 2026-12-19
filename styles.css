@@ -945,3 +945,47 @@ button.mrow .mv em{font-style:normal;font-weight:700;color:var(--muted)}
 .vp-poster.is-error .vp-err{display:flex}
 .vp-poster.is-error .vp-load-msg{color:#fda4a4;font-weight:650}
 .vp.has-error{/* keep chrome usable */}
+
+
+/* ---- Skeleton loading placeholders (Facebook-style) ---- */
+.skel-box, .skel-line {
+  background: linear-gradient(90deg, #2a2a2e 25%, #3a3a40 37%, #2a2a2e 63%);
+  background-size: 400% 100%;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+  border-radius: 10px;
+}
+.skel-line {
+  display: block;
+  height: 12px;
+  margin-top: 10px;
+  width: 88%;
+}
+.skel-line.short { width: 55%; }
+.vcard.skel { pointer-events: none; }
+.vcard.skel .vc-img.skel-box {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  border-radius: 12px;
+}
+.rslide.skel { pointer-events: none; min-width: 42%; }
+.rslide.skel .rs-img.skel-box {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/10;
+  border-radius: 12px;
+}
+@keyframes skel-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+.reset-row { padding: 10px 14px 4px; }
+.reset-focus {
+  background: rgba(255,255,255,.08);
+  border: 0;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
