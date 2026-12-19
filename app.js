@@ -8,10 +8,10 @@
   var CFG = Object.assign({ DEMO_VIDEO: "", DEMO_SOURCES: [], HERO_SLIDES: 15, PAGE: 5, PREVIEW: 20, STEP: 20 }, window.TFP_CONFIG || {});
   var FILES = { categories: "data/categories.json", carousel: "data/carousel.json", video: "data/video.json", series: "data/series.json" };
   var PAGE = CFG.PAGE, PREVIEW = CFG.PREVIEW;
-  var TABS = ["Home", "Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "English", "Russian Porn", "Chinese", "JAV", "Indo"];
-  var HOME_ORDER = ["Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Desi Porn", "English", "Russian Porn", "Chinese", "JAV", "Indo"];
+  var TABS = ["Home", "Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Porn Vids", "Uncut Short Film"];
+  var HOME_ORDER = ["Trending", "Movie", "Series", "Midnight", "Anime", "Hentai", "Kids", "Porn Vids", "Uncut Short Film"];
   // Categories that skip genre rows: carousel (10) + direct grid.
-  var DIRECT_CATS = ["Midnight", "Hentai", "Desi Porn", "English", "Russian Porn", "Chinese", "JAV", "Indo"];
+  var DIRECT_CATS = ["Midnight", "Hentai", "Uncut Short Film"];
   // Tabs that show a compact 18+ badge (no "18+" text in the name).
   // Requests go through CFG.REQUEST_API (worker holds bot secrets)
   // Social links (owner can replace # later)
@@ -27,7 +27,9 @@
     { id: "pin", label: "Pinterest", color: "#E60023", href: "#pinterest",
       svg: '<path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.15 9.42 7.6 11.16-.1-.95-.2-2.4 0-3.44.22-.94 1.4-5.96 1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.92 2.17-2.92 1.02 0 1.52.77 1.52 1.69 0 1.03-.66 2.57-1 4-.28 1.2.6 2.17 1.78 2.17 2.13 0 3.77-2.25 3.77-5.5 0-2.87-2.06-4.88-5.01-4.88-3.41 0-5.41 2.56-5.41 5.2 0 1.03.4 2.14.9 2.74.1.12.11.22.08.34l-.34 1.36c-.05.22-.17.27-.4.16-1.5-.7-2.44-2.89-2.44-4.65 0-3.78 2.75-7.26 7.92-7.26 4.16 0 7.4 2.96 7.4 6.92 0 4.13-2.6 7.45-6.22 7.45-1.21 0-2.36-.63-2.75-1.38l-.75 2.85c-.27 1.04-1 2.35-1.49 3.15C9.6 23.79 10.78 24 12 24c6.63 0 12-5.37 12-12S18.63 0 12 0z"/>' }
   ];
-  var ADULT_TABS = { "Midnight": 1, "Hentai": 1, "Desi Porn": 1, "Russian Porn": 1, "English": 1, "Chinese": 1, "JAV": 1, "Indo": 1 };
+  var ADULT_TABS = { "Midnight": 1, "Hentai": 1, "Porn Vids": 1, "Uncut Short Film": 1, "Desi Porn": 1, "Russian Porn": 1, "English": 1, "Chinese": 1, "JAV": 1, "Indo": 1 };
+  var PORN_GENRES = ["Desi Porn", "English", "Russian Porn", "Chinese", "Indo", "JAV", "Midnight"];
+  var PORN_SET = { "Desi Porn": 1, "English": 1, "Russian Porn": 1, "Chinese": 1, "Indo": 1, "JAV": 1, "Midnight": 1, "Hentai": 1, "Uncut Short Film": 1 };
   // Map display tab → data category (legacy names in JSON).
   var CAT_DATA = { "JAV": "18+ JAV" };
   var S = {
@@ -305,36 +307,38 @@
   }
   function tabSections() {
     var t = S.tab;
-    if (HOME_ORDER.indexOf(t) > -1) {
+    // Porn Vids: carousel of 15 random from all porn genres + genre rows + Midnight last
+    if (t === "Porn Vids") {
+      var pornPool = S.all.filter(function (i) { return PORN_SET[i.category] && i.category !== "Hentai"; });
+      var rows = [];
+      // Virtual carousel handled in render via DIRECT-like path — use genre rows
+      PORN_GENRES.forEach(function (g) {
+        var list = byCategory(S.all, g);
+        if (list.length) rows.push(sec("C|Porn Vids|" + g, g, shuffle(list.slice()), PAGE));
+      });
+      return rows;
+    }
+    if (DIRECT_CATS.indexOf(t) > -1) {
       var pool = byCategory(S.all, t);
-      if (t === "Trending") {
-        var trend = trendingList();
-        if (trend.length) pool = trend;
-      }
-      // Direct categories: no genre rows — handled in renderTab with carousel + grid
-      if (DIRECT_CATS.indexOf(t) > -1) {
-        return [sec("C|" + t, t, pool, PREVIEW, true)];
-      }
+      S._directSec = sec("C|" + t, t, shuffle(pool.slice()), PREVIEW, true);
+      return [S._directSec];
+    }
+    // Genre-based tabs (Movie, Series, etc.)
+    {
+      var pool = byCategory(S.all, t);
       var gens = genresSorted(pool);
-      if (!gens.length) return [sec("C|" + t, t, shuffle(pool.slice()), PREVIEW, true)];
-      // Genre rows ordered by size; cards inside each row stay shuffled
       var rows = gens.map(function (g) {
         return sec("C|" + t + "|" + g, g, shuffle(byGenre(pool, g).slice()), PAGE);
       });
-      // Every genre-based tab ends with a Midnight section (same style as Movie).
-      // DIRECT_CATS never reach here — they use carousel + grid only.
-      var mid = byCategory(S.all, "Midnight");
-      if (mid.length) {
-        rows.push(sec("C|" + t + "|Midnight", "Midnight", shuffle(mid.slice()), PAGE));
+      // Every genre-based tab ends with a Midnight section (except pure adult already handled)
+      if (t !== "Midnight" && t !== "Kids" && t !== "Hentai") {
+        var mid = byCategory(S.all, "Midnight");
+        if (mid.length) {
+          rows.push(sec("C|" + t + "|Midnight", "Midnight", shuffle(mid.slice()), PAGE));
+        }
       }
-      return rows;
+      return rows.length ? rows : [sec("G|" + t, t, pool, PREVIEW, true)];
     }
-    if (t === "All") {
-      return [sec("A|All", "All", S.all, PREVIEW, true)].concat(
-        HOME_ORDER.map(function (c) { return sec("A|" + c, c, byCategory(S.all, c), PAGE); })
-      );
-    }
-    return [sec("G|" + t, t, byCategory(S.all, t), PREVIEW, true)];
   }
   function searchSections() {
     var q = S.q.trim().toLowerCase();
@@ -358,40 +362,40 @@
     return sec("D|" + it.id, "For you", relatedPool(it).slice(0, 40), PAGE);
   }
   function relatedPool(it) {
-    // Prefer same category/genre first (YouTube-style). If too few, fill from sibling adult genres, then global.
-    var cat = it.category || it.genre || "";
+    // STRICT: same category/genre only. Never show outside/unrelated posts.
+    // If item has genre tags, prefer matching genre; always stay within same category.
+    var cat = it.category || "";
     var cats = Array.isArray(it.categories) ? it.categories.slice() : (cat ? [cat] : []);
-    var adultSet = { "Desi Porn": 1, "English": 1, "Russian Porn": 1, "Chinese": 1, "JAV": 1, "Indo": 1, "Hentai": 1, "Midnight": 1, "Uncut Short Film": 1 };
-    function inCats(i, list) {
-      if (!list || !list.length) return false;
-      if (list.indexOf(i.category) > -1) return true;
-      if (Array.isArray(i.categories)) {
-        for (var k = 0; k < list.length; k++) if (i.categories.indexOf(list[k]) > -1) return true;
+    var tags = [];
+    try { tags = genreTags(it); } catch (e) { tags = []; }
+    var pool = S.all.filter(function (i) {
+      if (!i || i.id === it.id) return false;
+      // Must share category
+      var sameCat = false;
+      if (cat && i.category === cat) sameCat = true;
+      if (!sameCat && cats.length && Array.isArray(i.categories)) {
+        for (var k = 0; k < cats.length; k++) {
+          if (i.categories.indexOf(cats[k]) > -1 || i.category === cats[k]) { sameCat = true; break; }
+        }
       }
-      return false;
-    }
-    var same = S.all.filter(function (i) {
-      if (i.id === it.id) return false;
-      return inCats(i, cats) || i.category === cat || i.genre === cat;
+      // Porn Vids umbrella: treat all PORN_SET categories as one family only when both are porn
+      if (!sameCat && PORN_SET[cat] && PORN_SET[i.category]) {
+        // Only allow sibling porn if THIS item has no usable genre match available
+        sameCat = false; // strict: still require same category first
+      }
+      return sameCat;
     });
-    same = shuffle(same);
-    // If same-genre content is low, pull from other adult genres (not Kids/Movie/etc.)
-    if (same.length < 16) {
-      var siblings = S.all.filter(function (i) {
-        if (i.id === it.id) return false;
-        if (same.indexOf(i) > -1) return false;
-        var c = i.category || "";
-        return !!adultSet[c];
+    // Prefer same genre tags inside the category
+    if (tags.length) {
+      var genMatched = pool.filter(function (i) {
+        var gt = [];
+        try { gt = genreTags(i); } catch (e) {}
+        for (var t = 0; t < tags.length; t++) if (gt.indexOf(tags[t]) > -1) return true;
+        return false;
       });
-      same = same.concat(shuffle(siblings));
+      if (genMatched.length >= 6) pool = genMatched;
     }
-    // Last resort: anything else
-    if (same.length < 12) {
-      same = same.concat(S.all.filter(function (i) {
-        return i.id !== it.id && same.indexOf(i) < 0;
-      }));
-    }
-    return same;
+    return shuffle(pool);
   }
   function shuffle(arr) {
     var a = arr.slice();
@@ -587,6 +591,19 @@
   }
   function renderTab() {
     var t = S.tab;
+    // Porn Vids: top carousel = 15 random from any porn genre, then genre rows (Midnight last)
+    if (t === "Porn Vids") {
+      var pornPool = S.all.filter(function (i) {
+        var c = i.category || "";
+        return PORN_SET[c] && c !== "Hentai";
+      });
+      var heroItems = pickHero(pornPool, 15);
+      var secs = tabSections();
+      $("#main").innerHTML = catHeroHTML(heroItems) + sectionsHTML(secs);
+      S.hero = 0;
+      startHero();
+      return;
+    }
     // Trending: adult-only pool + top random carousel (15)
     if (t === "Trending") {
       var pool = trendingList();
