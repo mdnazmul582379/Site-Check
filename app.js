@@ -510,13 +510,14 @@
     var cur = Math.min(S.lim[key] || PREVIEW, s.list.length);
     S.lim[key] = Math.min(cur + CFG.STEP, s.list.length);
     S.focus = key;
+    // See more: replace history so phone Back goes to previous real step, not each expand
     if ((DIRECT_CATS.indexOf(S.tab) > -1 || (S.tab === "Porn Vids" && S.pornGenre)) && key.indexOf("C|") === 0) {
       renderTab();
-      pushHist(false);
+      pushHist(true);
       return;
     }
     refreshKeep(key);
-    pushHist(false);
+    pushHist(true);
   }
 
   // ---- cards ----
@@ -670,8 +671,7 @@
           ? '<div class="more-row"><button class="see-more" type="button" data-more="' + esc(key) + '">See more</button></div>'
           : "";
         S._directSec = sec(key, g, rest, PREVIEW, true);
-        var back = '<div class="reset-row"><button class="reset-focus" type="button" data-reset="porn">← Back to genres</button></div>';
-        $("#main").innerHTML = back + catHeroHTML(heroItems) +
+        $("#main").innerHTML = catHeroHTML(heroItems) +
           (shown.length ? '<div class="sec-head"><h2>' + esc(g) + ' <small>' + pool.length + '</small></h2></div><div class="vgrid">' + shown.map(vcard).join("") + '</div>' + more : skeletonGrid(8));
         S.hero = 0;
         startHero();
@@ -1012,6 +1012,7 @@
       q: S.q || "",
       focus: S.focus,
       lim: Object.assign({}, S.lim),
+      pornGenre: S.pornGenre || null,
       detail: !!(S.cur && document.body.classList.contains("in-player")),
       id: S.cur ? S.cur.id : null,
       season: S.season || 0,
@@ -1055,6 +1056,7 @@
       S.q = st.q || "";
       S.focus = st.focus || null;
       S.lim = st.lim || {};
+      S.pornGenre = st.pornGenre || null;
       if ($("#searchInput")) $("#searchInput").value = S.q;
       setNav(S.nav);
       renderTabs();
