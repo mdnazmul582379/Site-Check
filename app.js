@@ -416,7 +416,7 @@
     var body = expanded
       ? '<div class="vgrid">' + shown.map(vcard).join("") + '</div>'
       : '<div class="vrow">' + shown.map(vcard).join("") + '</div>';
-    var head = '<div class="sec-head"><h2>' + esc(sectionTitle(s.title)) + ' <small>' + n + '</small></h2>' +
+    var head = '<div class="sec-head"><h2>' + esc(sectionTitle(s.title)) + (s.title === 'Kids' ? '' : (' <small>' + n + '</small>')) + '</h2>' +
       (!expanded && n > PAGE ? '<button class="all-btn" type="button" data-all="' + esc(s.key) + '">All ' + ic("chevR", 14) + '</button>' : '') + '</div>';
     var more = expanded && lim < n ? '<div class="more-row"><button class="see-more" type="button" data-more="' + esc(s.key) + '">See more</button></div>' : "";
     return '<section class="grp">' + head + body + more + '</section>';
@@ -654,6 +654,31 @@
 
   function renderTab() {
     var t = S.tab;
+    // Kids: never show count badge; empty state without number
+    if (t === "Kids") {
+      var pool = byCategory(S.all, "Kids");
+      if (!pool.length) {
+        $("#main").innerHTML = '<div class="sec-head"><h2>Kids</h2></div><div class="empty">No titles yet</div>';
+        return;
+      }
+      var heroItems = pickHero(pool, 15);
+      var heroIds = {};
+      heroItems.forEach(function (i) { heroIds[i.id] = true; });
+      var rest = pool.filter(function (i) { return !heroIds[i.id]; });
+      var key = "C|Kids";
+      var lim = S.focus === key ? (S.lim[key] || PREVIEW) : PREVIEW;
+      var shown = rest.slice(0, Math.min(lim, rest.length));
+      var more = rest.length > shown.length
+        ? '<div class="more-row"><button class="more-btn" type="button" data-more="' + esc(key) + '">See more</button></div>'
+        : "";
+      S._directSec = sec(key, t, rest, PREVIEW, true);
+      $("#main").innerHTML = catHeroHTML(heroItems) +
+        (shown.length ? '<div class="sec-head"><h2>Kids</h2></div><div class="vgrid">' + shown.map(vcard).join("") + '</div>' + more : (heroItems.length ? '' : '<div class="sec-head"><h2>Kids</h2></div>'));
+      S.hero = 0;
+      startHero();
+      return;
+    }
+
     // Porn Vids: top carousel = 15 random from any porn genre, then genre rows (Midnight last)
     if (t === "Porn Vids") {
       // Focused genre mode: only that genre in carousel + grid, back returns to all genres
