@@ -310,7 +310,7 @@
     var t = S.tab;
     // Porn Vids: carousel of 15 random from all porn genres + genre rows + Midnight last
     if (t === "Porn Vids") {
-      var pornPool = S.all.filter(function (i) { return PORN_SET[i.category] && i.category !== "Hentai"; });
+      var pornPool = S.all.filter(function (i) { return PORN_SET[i.category] && i.category !== "Hentai" && i.category !== "Midnight"; });
       var rows = [];
       // Virtual carousel handled in render via DIRECT-like path — use genre rows
       PORN_GENRES.forEach(function (g) {
