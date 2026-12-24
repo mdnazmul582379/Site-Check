@@ -658,7 +658,7 @@
     if (t === "Kids") {
       var pool = byCategory(S.all, "Kids");
       if (!pool.length) {
-        $("#main").innerHTML = '<div class="sec-head"><h2>Kids</h2></div><div class="empty">No titles yet</div>';
+        $("#main").innerHTML = '';
         return;
       }
       var heroItems = pickHero(pool, 15);
