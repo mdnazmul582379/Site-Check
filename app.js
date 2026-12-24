@@ -332,7 +332,7 @@
         return sec("C|" + t + "|" + g, g, shuffle(byGenre(pool, g).slice()), PAGE);
       });
       // Every genre-based tab ends with a Midnight section (except pure adult already handled)
-      if (false && t !== "Midnight" && t !== "Kids" && t !== "Hentai") {
+      if (t !== "Midnight" && t !== "Kids" && t !== "Hentai") {
         var mid = byCategory(S.all, "Midnight");
         if (mid.length) {
           rows.push(sec("C|" + t + "|Midnight", "Midnight", shuffle(mid.slice()), PAGE));
