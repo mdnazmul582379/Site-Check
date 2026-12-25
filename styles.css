@@ -989,3 +989,6 @@ button.mrow .mv em{font-style:normal;font-weight:700;color:var(--muted)}
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Search result section label (green) */
+.sec-tag{color:#22c55e;font-weight:600;}
