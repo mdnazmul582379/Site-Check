@@ -28,7 +28,7 @@
       svg: '<path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.15 9.42 7.6 11.16-.1-.95-.2-2.4 0-3.44.22-.94 1.4-5.96 1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.92 2.17-2.92 1.02 0 1.52.77 1.52 1.69 0 1.03-.66 2.57-1 4-.28 1.2.6 2.17 1.78 2.17 2.13 0 3.77-2.25 3.77-5.5 0-2.87-2.06-4.88-5.01-4.88-3.41 0-5.41 2.56-5.41 5.2 0 1.03.4 2.14.9 2.74.1.12.11.22.08.34l-.34 1.36c-.05.22-.17.27-.4.16-1.5-.7-2.44-2.89-2.44-4.65 0-3.78 2.75-7.26 7.92-7.26 4.16 0 7.4 2.96 7.4 6.92 0 4.13-2.6 7.45-6.22 7.45-1.21 0-2.36-.63-2.75-1.38l-.75 2.85c-.27 1.04-1 2.35-1.49 3.15C9.6 23.79 10.78 24 12 24c6.63 0 12-5.37 12-12S18.63 0 12 0z"/>' }
   ];
   var ADULT_TABS = { "Midnight": 1, "Hentai": 1, "Porn Vids": 1, "Uncut Short Film": 1, "Desi Porn": 1, "Russian Porn": 1, "English": 1, "Chinese": 1, "JAV": 1, "Indo": 1 };
-  var PORN_GENRES = ["Desi Porn", "English", "Russian Porn", "Chinese", "Indo", "JAV", "Midnight"];
+  var PORN_GENRES = ["Desi Porn", "English Porn", "Russian Porn", "Chinese Porn", "Indonesian Porn", "Japanese Porn", "Midnight"];
   var PORN_SET = { "Desi Porn": 1, "English": 1, "Russian Porn": 1, "Chinese": 1, "Indo": 1, "JAV": 1, "Midnight": 1, "Hentai": 1, "Uncut Short Film": 1 };
   // Map display tab → data category (legacy names in JSON).
   var CAT_DATA = { "JAV": "18+ JAV" };
@@ -82,6 +82,7 @@
   };
   function ic(n, s) { s = s || 20; return '<svg class="ic" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + '</svg>'; }
 
+  /* sec-tag css injected via boot */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function grad(it) { var h = (it && it.hue != null) ? it.hue : 210; return "linear-gradient(135deg,hsl(" + h + ",60%,36%),hsl(" + ((h + 50) % 360) + ",55%,12%))"; }
   function bg(it) { it = it || { hue: 0 }; return it.thumb ? 'background-image:url("' + esc(it.thumb) + '")' : "background:" + grad(it); }
@@ -103,14 +104,87 @@
     if (v && v.size) return v.size;
     return it.size || "";
   }
+  function sectionLabel(it) {
+    var c = (it && it.category) ? String(it.category) : "";
+    var map = {
+      "Midnight": "Midnight",
+      "English Porn": "Porn Vids",
+      "English": "Porn Vids",
+      "Desi Porn": "Porn Vids",
+      "Russian Porn": "Porn Vids",
+      "Chinese Porn": "Porn Vids",
+      "Chinese": "Porn Vids",
+      "Indonesian Porn": "Porn Vids",
+      "Indo": "Porn Vids",
+      "Japanese Porn": "Porn Vids",
+      "JAV": "Porn Vids",
+      "Uncut Short Film": "Uncut",
+      "Movie": "Movie",
+      "Series": "Series",
+      "Anime": "Anime",
+      "Hentai": "Hentai",
+      "Kids": "Kids"
+    };
+    return map[c] || c || "";
+  }
+  function genreDisplay(it) {
+    var g = (it && it.genre) ? String(it.genre) : "";
+    var c = (it && it.category) ? String(it.category) : "";
+    // Normalize adult labels
+    if (/^adult$/i.test(g.trim()) || /^english$/i.test(g.trim())) {
+      if (/russian/i.test(c)) return "Russian Porn";
+      if (/chinese/i.test(c)) return "Chinese Porn";
+      if (/indo/i.test(c)) return "Indonesian Porn";
+      if (/jav|japan/i.test(c)) return "Japanese Porn";
+      if (/desi/i.test(c)) return "Desi Porn";
+      return "English Porn";
+    }
+    if (/^english$/i.test(g.trim())) return "English Porn";
+    if (/^russian$/i.test(g.trim())) return "Russian Porn";
+    if (/^chinese$/i.test(g.trim())) return "Chinese Porn";
+    if (/^indo$/i.test(g.trim())) return "Indonesian Porn";
+    if (/^jav$/i.test(g.trim())) return "Japanese Porn";
+    return g;
+  }
   function metaLine(it) {
-    var p = [it.year, it.genre, quality(it)];
+    var p = [];
+    // Search results: green section label before genres (same font size)
+    if (S.q && String(S.q).trim()) {
+      var sec = sectionLabel(it);
+      if (sec) p.push(sec);
+    }
+    if (it.year) p.push(it.year);
+    var gd = genreDisplay(it);
+    if (gd) p.push(gd);
+    var q = quality(it);
+    if (q) p.push(q);
     if (it.seasons && it.seasons.length) p.push(it.seasons.length + " seasons");
     else {
       var sz = sizeOf(it);
       if (sz) p.push(sz);
     }
     return p.filter(Boolean).join(" · ");
+  }
+  function metaLineHtml(it) {
+    // HTML version with green section for search
+    if (!(S.q && String(S.q).trim())) return metaLineHtml(it);
+    var sec = sectionLabel(it);
+    var rest = [];
+    if (it.year) rest.push(it.year);
+    var gd = genreDisplay(it);
+    if (gd) rest.push(gd);
+    var q = quality(it);
+    if (q) rest.push(q);
+    if (it.seasons && it.seasons.length) rest.push(it.seasons.length + " seasons");
+    else {
+      var sz = sizeOf(it);
+      if (sz) rest.push(sz);
+    }
+    var right = rest.filter(Boolean).join(" · ");
+    if (sec) {
+      return '<span class="sec-tag">' + esc(sec) + '</span>' + (right ? ' · ' + esc(right) : '');
+    }
+    return esc(right);
   }
   function streamOf(it) {
     // Series: episode stream only (no extra top-level stream required)
@@ -540,7 +614,7 @@
   function heroSlide(it) {
     return '<div class="cslide"><div class="cs-img" data-id="' + esc(it.id) + '" role="button" aria-label="Open">' + thumbHTML(it, "th-r14") + '</div>' +
       '<div class="cs-card"><div class="cs-thumb-w">' + thumbHTML(it, "th-r8") + '</div>' +
-      '<button class="cs-text" type="button" data-id="' + esc(it.id) + '"><span class="cs-title">' + esc(it.title) + '</span><span class="cs-meta">' + esc(metaLine(it)) + '</span></button>' +
+      '<button class="cs-text" type="button" data-id="' + esc(it.id) + '"><span class="cs-title">' + esc(it.title) + '</span><span class="cs-meta">' + metaLineHtml(it) + '</span></button>' +
       '<button class="cs-play" type="button" data-id="' + esc(it.id) + '" aria-label="Play">' + ic("play", 14) + '</button></div></div>';
   }
   function stopHero() { clearInterval(S.timer); }
