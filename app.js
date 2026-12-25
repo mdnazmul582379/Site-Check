@@ -27,9 +27,9 @@
     { id: "pin", label: "Pinterest", color: "#E60023", href: "#pinterest",
       svg: '<path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.15 9.42 7.6 11.16-.1-.95-.2-2.4 0-3.44.22-.94 1.4-5.96 1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.92 2.17-2.92 1.02 0 1.52.77 1.52 1.69 0 1.03-.66 2.57-1 4-.28 1.2.6 2.17 1.78 2.17 2.13 0 3.77-2.25 3.77-5.5 0-2.87-2.06-4.88-5.01-4.88-3.41 0-5.41 2.56-5.41 5.2 0 1.03.4 2.14.9 2.74.1.12.11.22.08.34l-.34 1.36c-.05.22-.17.27-.4.16-1.5-.7-2.44-2.89-2.44-4.65 0-3.78 2.75-7.26 7.92-7.26 4.16 0 7.4 2.96 7.4 6.92 0 4.13-2.6 7.45-6.22 7.45-1.21 0-2.36-.63-2.75-1.38l-.75 2.85c-.27 1.04-1 2.35-1.49 3.15C9.6 23.79 10.78 24 12 24c6.63 0 12-5.37 12-12S18.63 0 12 0z"/>' }
   ];
-  var ADULT_TABS = { "Midnight": 1, "Hentai": 1, "Porn Vids": 1, "Uncut Short Film": 1, "Desi Porn": 1, "Russian Porn": 1, "English": 1, "Chinese": 1, "JAV": 1, "Indo": 1 };
+  var ADULT_TABS = { "Midnight": 1, "Hentai": 1, "Porn Vids": 1, "Uncut Short Film": 1, "Desi Porn": 1, "Russian Porn": 1, "English Porn": 1, "English": 1, "Chinese Porn": 1, "Chinese": 1, "Japanese Porn": 1, "JAV": 1, "18+ JAV": 1, "Indonesian Porn": 1, "Indo": 1 };
   var PORN_GENRES = ["Desi Porn", "English Porn", "Russian Porn", "Chinese Porn", "Indonesian Porn", "Japanese Porn", "Midnight"];
-  var PORN_SET = { "Desi Porn": 1, "English": 1, "Russian Porn": 1, "Chinese": 1, "Indo": 1, "JAV": 1, "Midnight": 1, "Hentai": 1, "Uncut Short Film": 1 };
+  var PORN_SET = { "Desi Porn": 1, "English Porn": 1, "English": 1, "Russian Porn": 1, "Chinese Porn": 1, "Chinese": 1, "Indonesian Porn": 1, "Indo": 1, "Japanese Porn": 1, "JAV": 1, "18+ JAV": 1, "Midnight": 1, "Hentai": 1, "Uncut Short Film": 1 };
   // Map display tab → data category (legacy names in JSON).
   var CAT_DATA = { "JAV": "18+ JAV" };
   var S = {
@@ -117,7 +117,8 @@
       "Indonesian Porn": "Porn Vids",
       "Indo": "Porn Vids",
       "Japanese Porn": "Porn Vids",
-      "JAV": "Porn Vids",
+      "JAV": "Midnight",
+      "18+ JAV": "Midnight",
       "Uncut Short Film": "Uncut",
       "Movie": "Movie",
       "Series": "Series",
@@ -130,20 +131,25 @@
   function genreDisplay(it) {
     var g = (it && it.genre) ? String(it.genre) : "";
     var c = (it && it.category) ? String(it.category) : "";
-    // Normalize adult labels
+    var t = (it && it.title) ? String(it.title) : "";
+    if (/^jav$/i.test(g.trim()) || /japanese\s*porn/i.test(g)) return "JAV";
+    if (/english\s*porn/i.test(g)) return "English Porn";
+    if (/russian\s*porn/i.test(g)) return "Russian Porn";
+    if (/chinese\s*porn/i.test(g)) return "Chinese Porn";
+    if (/indonesian\s*porn/i.test(g)) return "Indonesian Porn";
+    if (/desi\s*porn/i.test(g)) return "Desi Porn";
     if (/^adult$/i.test(g.trim()) || /^english$/i.test(g.trim())) {
-      if (/russian/i.test(c)) return "Russian Porn";
+      if (/russian/i.test(c) || /russian/i.test(t)) return "Russian Porn";
       if (/chinese/i.test(c)) return "Chinese Porn";
       if (/indo/i.test(c)) return "Indonesian Porn";
-      if (/jav|japan/i.test(c)) return "Japanese Porn";
+      if (/jav|japan/i.test(c) || /\b[A-Z]{2,6}-?\d{2,5}\b/.test(t)) return "JAV";
       if (/desi/i.test(c)) return "Desi Porn";
       return "English Porn";
     }
-    if (/^english$/i.test(g.trim())) return "English Porn";
     if (/^russian$/i.test(g.trim())) return "Russian Porn";
     if (/^chinese$/i.test(g.trim())) return "Chinese Porn";
     if (/^indo$/i.test(g.trim())) return "Indonesian Porn";
-    if (/^jav$/i.test(g.trim())) return "Japanese Porn";
+    if (/^jav$/i.test(g.trim())) return "JAV";
     return g;
   }
   function metaLine(it) {
@@ -167,7 +173,7 @@
   }
   function metaLineHtml(it) {
     // HTML version with green section for search
-    if (!(S.q && String(S.q).trim())) return metaLineHtml(it);
+    if (!(S.q && String(S.q).trim())) return esc(metaLine(it));
     var sec = sectionLabel(it);
     var rest = [];
     if (it.year) rest.push(it.year);
