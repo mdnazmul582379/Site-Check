@@ -609,7 +609,7 @@
   function vcard(it) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     return '<button class="vcard" type="button" data-id="' + esc(it.id) + '"><span class="vc-img" style="background:' + grad(it) + '">' + img + '</span>' +
-      '<span class="vglass"><span class="vt">' + esc(it.title) + '</span><span class="vd">' + esc([it.year, it.genre].join(" · ")) + '</span></span></button>';
+      '<span class="vglass"><span class="vt">' + esc(it.title) + '</span><span class="vd">' + metaLineHtml(it) + '</span></span></button>';
   }
   function histCard(it) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
@@ -2563,7 +2563,7 @@
           (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
         '</span>' +
         '<span class="sg-meta"><span class="sg-title">' + esc(it.title) + '</span>' +
-        '<span class="sg-sub">' + esc([it.year, it.category || it.genre].filter(Boolean).join(" · ")) + '</span></span>' +
+        '<span class="sg-sub">' + metaLineHtml(it) + '</span></span>' +
         '<span class="sg-go">' + ic("chevR", 16) + '</span></button>';
     }).join("");
     box.innerHTML = '<div class="sg-head"><span>Suggestions</span><span class="sg-count">' + Math.min(5, list.length) + '</span></div>' + rows;
