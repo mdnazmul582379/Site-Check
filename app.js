@@ -382,8 +382,8 @@
         var trend = trendingList();
         if (trend.length) list = trend;
       }
-      // Random order so multi-genre posts are not always stacked in fixed serial
-      return sec("H|" + name, name, shuffle(list.slice()), PAGE);
+      // Stable serial order — See more expands without reshuffling
+      return sec("H|" + name, name, list.slice(), PAGE);
     });
   }
   function tabSections() {
@@ -395,29 +395,42 @@
       // Virtual carousel handled in render via DIRECT-like path — use genre rows
       PORN_GENRES.forEach(function (g) {
         var list = byCategory(S.all, g);
-        if (list.length) rows.push(sec("C|Porn Vids|" + g, g, shuffle(list.slice()), PAGE));
+        if (list.length) rows.push(sec("C|Porn Vids|" + g, g, list.slice(), PAGE));
       });
       return rows;
     }
     if (DIRECT_CATS.indexOf(t) > -1) {
       var pool = byCategory(S.all, t);
-      S._directSec = sec("C|" + t, t, shuffle(pool.slice()), PREVIEW, true);
+      S._directSec = sec("C|" + t, t, pool.slice(), PREVIEW, true);
       return [S._directSec];
     }
     // Genre-based tabs (Movie, Series, etc.)
+    // Movie shows Movie+Animation+Anime+Midnight films; Series shows series from those cats too.
+    // Lists stay in stable serial order — See more only loads more, never reshuffles.
     {
-      var pool = byCategory(S.all, t);
+      function isSeriesItem(i) {
+        return !!(i.seasons && i.seasons.length) || i.kind === "series" || i.kind === "Series";
+      }
+      var pool;
+      if (t === "Movie") {
+        pool = S.all.filter(function (i) {
+          if (isSeriesItem(i)) return false;
+          var c = i.category || "";
+          return c === "Movie" || c === "Animation" || c === "Anime" || c === "Midnight";
+        });
+      } else if (t === "Series") {
+        pool = S.all.filter(function (i) {
+          if (!isSeriesItem(i)) return false;
+          var c = i.category || "";
+          return c === "Series" || c === "Animation" || c === "Anime" || c === "Midnight";
+        });
+      } else {
+        pool = byCategory(S.all, t);
+      }
       var gens = genresSorted(pool);
       var rows = gens.map(function (g) {
-        return sec("C|" + t + "|" + g, g, shuffle(byGenre(pool, g).slice()), PAGE);
+        return sec("C|" + t + "|" + g, g, byGenre(pool, g).slice(), PAGE);
       });
-      // Every genre-based tab ends with a Midnight section (except pure adult already handled)
-      if (t !== "Midnight" && t !== "Kids" && t !== "Hentai") {
-        var mid = byCategory(S.all, "Midnight");
-        if (mid.length) {
-          rows.push(sec("C|" + t + "|Midnight", "Midnight", shuffle(mid.slice()), PAGE));
-        }
-      }
       return rows.length ? rows : [sec("G|" + t, t, pool, PREVIEW, true)];
     }
   }
