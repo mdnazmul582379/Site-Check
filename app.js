@@ -8,8 +8,8 @@
   var CFG = Object.assign({ DEMO_VIDEO: "", DEMO_SOURCES: [], HERO_SLIDES: 15, PAGE: 5, PREVIEW: 20, STEP: 20 }, window.TFP_CONFIG || {});
   var FILES = { categories: "data/categories.json", carousel: "data/carousel.json", video: "data/video.json", series: "data/series.json" };
   var PAGE = CFG.PAGE, PREVIEW = CFG.PREVIEW;
-  var TABS = ["Home", "Trending", "Movie", "Series", "Kids", "Anime", "Midnight", "Hentai", "Porn Vids", "Uncut Short Film"];
-  var HOME_ORDER = ["Trending", "Movie", "Series", "Kids", "Anime", "Midnight", "Hentai", "Porn Vids", "Uncut Short Film"];
+  var TABS = ["Home", "Trending", "Movie", "Series", "Kids", "Animation", "Anime", "Midnight", "Hentai", "Porn Vids", "Uncut Short Film"];
+  var HOME_ORDER = ["Trending", "Movie", "Series", "Kids", "Animation", "Anime", "Midnight", "Hentai", "Porn Vids", "Uncut Short Film"];
   // Categories that skip genre rows: carousel (10) + direct grid.
   var DIRECT_CATS = ["Midnight", "Hentai", "Uncut Short Film"];
   // Tabs that show a compact 18+ badge (no "18+" text in the name).
