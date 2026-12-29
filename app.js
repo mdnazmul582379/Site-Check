@@ -746,6 +746,8 @@
   }
 
   function renderTab() {
+    // Drop hero cache when leaving the cached tab
+    if (S._directCache && S._directCache.key !== ("C|" + S.tab) && S._directCache.key !== "C|Trending") S._directCache = null;
     var t = S.tab;
     // Kids: never show count badge; empty state without number
     if (t === "Kids") {
@@ -810,11 +812,16 @@
     if (t === "Trending") {
       var pool = trendingList();
       if (!pool.length) pool = S.all.filter(isAdultItem);
-      var heroItems = pickHero(pool, 15);
-      var heroIds = {};
-      heroItems.forEach(function (i) { heroIds[i.id] = true; });
-      var rest = pool.filter(function (i) { return !heroIds[i.id]; });
       var key = "C|Trending";
+      if (!S._directCache || S._directCache.key !== key) {
+        var heroItems = pickHero(pool, 15);
+        var heroIds = {};
+        heroItems.forEach(function (i) { heroIds[i.id] = true; });
+        var rest = pool.filter(function (i) { return !heroIds[i.id]; });
+        S._directCache = { key: key, hero: heroItems, rest: rest };
+      }
+      var heroItems = S._directCache.hero;
+      var rest = S._directCache.rest;
       var lim = S.focus === key ? (S.lim[key] || PREVIEW) : PREVIEW;
       var shown = rest.slice(0, Math.min(lim, rest.length));
       var more = rest.length > shown.length
@@ -829,18 +836,22 @@
     }
     if (DIRECT_CATS.indexOf(t) > -1) {
       var pool = byCategory(S.all, t);
-      // Random 15 from this category each time (unique shuffle)
-      var heroItems = pickHero(pool, 15);
-      var heroIds = {};
-      heroItems.forEach(function (i) { heroIds[i.id] = true; });
-      var rest = pool.filter(function (i) { return !heroIds[i.id]; });
       var key = "C|" + t;
+      // Cache hero + rest so See more only expands — never reshuffles carousel or grid order
+      if (!S._directCache || S._directCache.key !== key) {
+        var heroItems = pickHero(pool, 15);
+        var heroIds = {};
+        heroItems.forEach(function (i) { heroIds[i.id] = true; });
+        var rest = pool.filter(function (i) { return !heroIds[i.id]; });
+        S._directCache = { key: key, hero: heroItems, rest: rest };
+      }
+      var heroItems = S._directCache.hero;
+      var rest = S._directCache.rest;
       var lim = S.focus === key ? (S.lim[key] || PREVIEW) : PREVIEW;
       var shown = rest.slice(0, Math.min(lim, rest.length));
       var more = rest.length > shown.length
         ? '<div class="more-row"><button class="more-btn" type="button" data-more="' + esc(key) + '">See more</button></div>'
         : "";
-      // stash list for moreFor via synthetic section
       S._directSec = sec(key, t, rest, PREVIEW, true);
       $("#main").innerHTML = catHeroHTML(heroItems) +
         (shown.length ? '<div class="sec-head"><h2>More <small>' + rest.length + '</small></h2></div><div class="vgrid">' + shown.map(vcard).join("") + '</div>' + more : "");
@@ -1119,7 +1130,10 @@
     bar._epAnim = requestAnimationFrame(step);
   }
   function setNav(name) { document.querySelectorAll("[data-nav]").forEach(function (b) { b.classList.toggle("active", b.dataset.nav === name); }); }
-  function resetViewState() { S.lim = {}; S.focus = null; S.pornGenre = null; }
+  function resetViewState() {
+    S._directCache = null;
+    // orig continues
+    return (function resetViewState_orig() { S.lim = {}; S.focus = null; S.pornGenre = null; }
 
   // ---- app history (phone back = previous in-app step) ----
   var HIST_SKIP = false;
