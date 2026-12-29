@@ -1132,8 +1132,10 @@
   function setNav(name) { document.querySelectorAll("[data-nav]").forEach(function (b) { b.classList.toggle("active", b.dataset.nav === name); }); }
   function resetViewState() {
     S._directCache = null;
-    // orig continues
-    return (function resetViewState_orig() { S.lim = {}; S.focus = null; S.pornGenre = null; }
+    S.lim = {};
+    S.focus = null;
+    S.pornGenre = null;
+  }
 
   // ---- app history (phone back = previous in-app step) ----
   var HIST_SKIP = false;
