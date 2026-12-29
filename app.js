@@ -428,6 +428,8 @@
         pool = byCategory(S.all, t);
       }
       var gens = genresSorted(pool);
+      // Skip redundant genre row that matches the tab name (e.g. "Animation" under Animation tab)
+      if (gens.length > 1) gens = gens.filter(function (g) { return g !== t; });
       var rows = gens.map(function (g) {
         return sec("C|" + t + "|" + g, g, byGenre(pool, g).slice(), PAGE);
       });
