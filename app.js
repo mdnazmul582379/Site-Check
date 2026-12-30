@@ -178,6 +178,7 @@
     var sec = sectionLabel(it);
     var rest = [];
     if (it.year) rest.push(it.year);
+    if (it.duration) rest.push(it.duration);
     var gd = genreDisplay(it);
     if (gd) rest.push(gd);
     var q = quality(it);
