@@ -2631,7 +2631,7 @@
   S.views = loadViews();
   renderTabs();
   Promise.all([FILES.categories, FILES.carousel, FILES.video, FILES.series].map(function (u) {
-    return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
+    return fetch(u + (u.indexOf("?") >= 0 ? "&" : "?") + "v=20261231a", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
   })).then(function (res) {
     var tag = function (arr, src) { return (arr.items || []).map(function (i) { i._src = src; return i; }); };
     S.cats = res[0].items || [];
