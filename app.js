@@ -160,6 +160,7 @@
       if (sec) p.push(sec);
     }
     if (it.year) p.push(it.year);
+    if (it.duration) p.push(it.duration);
     var gd = genreDisplay(it);
     if (gd) p.push(gd);
     var q = quality(it);
