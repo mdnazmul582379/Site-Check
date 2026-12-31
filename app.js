@@ -618,17 +618,15 @@
   }
 
   // ---- cards ----
-  function thumbHTML(it, cls) {
+  function thumbHTML(it, cls, noDur) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<span class="th ' + cls + '" style="background:' + grad(it) + '">' + img + durBadge(it) + '</span>';
+    return '<span class="th ' + cls + '" style="background:' + grad(it) + '">' + img + (noDur ? "" : durBadge(it)) + '</span>';
   }
   // Card: image fills the card; the bottom 40% is a blurred glass panel with title and details.
 
   function durBadge(it) {
-    var d = it && it.duration;
-    if (!d && it && it.runtime) d = it.runtime;
+    var d = it && (it.duration || it.runtime);
     if (!d) return "";
-    // already human "1h 25m" or "45m" or seconds number
     var text = "";
     if (typeof d === "number") {
       var s = Math.max(0, Math.floor(d));
@@ -637,22 +635,20 @@
       else text = m + ":" + String(sec).padStart(2, "0");
     } else {
       var str = String(d).trim();
-      // "1h 25m" / "1h 05m" → 1:25:00 style short 1:25
-      var hm = str.match(/(\d+)\s*h\s*(\d+)\s*m/i);
-      var onlym = str.match(/^(\d+)\s*m$/i);
-      var colon = str.match(/^\d+:\d+/);
-      if (colon) text = str;
-      else if (hm) {
-        var hh = parseInt(hm[1],10), mm = parseInt(hm[2],10);
-        text = hh > 0 ? (hh + ":" + String(mm).padStart(2,"0") + ":00") : (mm + ":00");
-        // YouTube often shows h:mm:ss for long; for movies h:mm is fine → use h:mm:ss with 00
-        if (hh > 0) text = hh + ":" + String(mm).padStart(2,"0") + ":00";
-        else text = mm + ":00";
-      } else if (onlym) text = onlym[1] + ":00";
-      else text = str;
+      if (/^\d+:\d{2}(:\d{2})?$/.test(str)) text = str;
+      else {
+        var hm = str.match(/(\d+)\s*h\s*(\d+)\s*m/i);
+        var onlym = str.match(/^(\d+)\s*m(?:in(?:ute)?s?)?$/i);
+        if (hm) {
+          var hh = parseInt(hm[1], 10), mm = parseInt(hm[2], 10);
+          text = hh + ":" + String(mm).padStart(2, "0") + ":00";
+        } else if (onlym) {
+          text = parseInt(onlym[1], 10) + ":00";
+        } else text = str;
+      }
     }
     if (!text) return "";
-    return '<span class="dur-badge" aria-label="Duration">' + esc(text) + '</span>';
+    return '<span class="dur-badge">' + esc(text) + '</span>';
   }
 
   function vcard(it) {
@@ -668,7 +664,7 @@
   // ---- hero ----
   function heroSlide(it) {
     return '<div class="cslide"><div class="cs-img" data-id="' + esc(it.id) + '" role="button" aria-label="Open">' + thumbHTML(it, "th-r14") + '</div>' +
-      '<div class="cs-card"><div class="cs-thumb-w">' + thumbHTML(it, "th-r8") + '</div>' +
+      '<div class="cs-card"><div class="cs-thumb-w">' + thumbHTML(it, "th-r8", true) + '</div>' +
       '<button class="cs-text" type="button" data-id="' + esc(it.id) + '"><span class="cs-title">' + esc(it.title) + '</span><span class="cs-meta">' + metaLineHtml(it) + '</span></button>' +
       '<button class="cs-play" type="button" data-id="' + esc(it.id) + '" aria-label="Play">' + ic("play", 14) + '</button></div></div>';
   }
