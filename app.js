@@ -620,12 +620,44 @@
   // ---- cards ----
   function thumbHTML(it, cls) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<span class="th ' + cls + '" style="background:' + grad(it) + '">' + img + '</span>';
+    return '<span class="th ' + cls + '" style="background:' + grad(it) + '">' + img + durBadge(it) + '</span>';
   }
   // Card: image fills the card; the bottom 40% is a blurred glass panel with title and details.
+
+  function durBadge(it) {
+    var d = it && it.duration;
+    if (!d && it && it.runtime) d = it.runtime;
+    if (!d) return "";
+    // already human "1h 25m" or "45m" or seconds number
+    var text = "";
+    if (typeof d === "number") {
+      var s = Math.max(0, Math.floor(d));
+      var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      if (h) text = h + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      else text = m + ":" + String(sec).padStart(2, "0");
+    } else {
+      var str = String(d).trim();
+      // "1h 25m" / "1h 05m" → 1:25:00 style short 1:25
+      var hm = str.match(/(\d+)\s*h\s*(\d+)\s*m/i);
+      var onlym = str.match(/^(\d+)\s*m$/i);
+      var colon = str.match(/^\d+:\d+/);
+      if (colon) text = str;
+      else if (hm) {
+        var hh = parseInt(hm[1],10), mm = parseInt(hm[2],10);
+        text = hh > 0 ? (hh + ":" + String(mm).padStart(2,"0") + ":00") : (mm + ":00");
+        // YouTube often shows h:mm:ss for long; for movies h:mm is fine → use h:mm:ss with 00
+        if (hh > 0) text = hh + ":" + String(mm).padStart(2,"0") + ":00";
+        else text = mm + ":00";
+      } else if (onlym) text = onlym[1] + ":00";
+      else text = str;
+    }
+    if (!text) return "";
+    return '<span class="dur-badge" aria-label="Duration">' + esc(text) + '</span>';
+  }
+
   function vcard(it) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<button class="vcard" type="button" data-id="' + esc(it.id) + '"><span class="vc-img" style="background:' + grad(it) + '">' + img + '</span>' +
+    return '<button class="vcard" type="button" data-id="' + esc(it.id) + '"><span class="vc-img" style="background:' + grad(it) + '">' + img + durBadge(it) + '</span>' +
       '<span class="vglass"><span class="vt">' + esc(it.title) + '</span><span class="vd">' + metaLineHtml(it) + '</span></span></button>';
   }
   function histCard(it) {
