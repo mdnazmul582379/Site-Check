@@ -159,8 +159,7 @@
       var sec = sectionLabel(it);
       if (sec) p.push(sec);
     }
-    if (it.year) p.push(it.year);
-    /* duration only on thumbnail badge, not in meta */
+    /* year lives in title; duration only on badge — keep meta clean */
     var gd = genreDisplay(it);
     if (gd) p.push(gd);
     var q = quality(it);
@@ -177,8 +176,7 @@
     if (!(S.q && String(S.q).trim())) return esc(metaLine(it));
     var sec = sectionLabel(it);
     var rest = [];
-    if (it.year) rest.push(it.year);
-    /* duration only on thumbnail badge, not in meta */
+    /* year lives in title; duration only on badge — keep meta clean */
     var gd = genreDisplay(it);
     if (gd) rest.push(gd);
     var q = quality(it);
