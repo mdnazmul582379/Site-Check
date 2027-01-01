@@ -997,26 +997,39 @@ button.mrow .mv em{font-style:normal;font-weight:700;color:var(--muted)}
 
 
 
-/* YouTube-style duration — bottom-right of image only */
+/* YouTube-style duration — always bottom-right of the thumbnail image */
 .dur-badge{
   position:absolute !important;
   right:6px !important;
   bottom:6px !important;
   top:auto !important;
   left:auto !important;
-  z-index:3;
-  padding:1px 5px;
-  border-radius:3px;
-  background:rgba(0,0,0,.82);
+  z-index:5;
+  padding:2px 6px;
+  border-radius:4px;
+  background:rgba(0,0,0,.55);
+  -webkit-backdrop-filter:blur(8px) saturate(140%);
+  backdrop-filter:blur(8px) saturate(140%);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 1px 3px rgba(0,0,0,.35);
   color:#fff;
-  font-size:10.5px;
-  font-weight:600;
+  font-size:11px;
+  font-weight:650;
   font-variant-numeric:tabular-nums;
-  line-height:1.4;
+  letter-spacing:.02em;
+  line-height:1.35;
   pointer-events:none;
   white-space:nowrap;
 }
-.vc-img{ position:absolute; inset:0; }
-.vc-img .dur-badge{ bottom: calc(40% + 8px) !important; right:8px !important; }
-.th, .hc-img, .cs-img{ position:relative; }
-.th .dur-badge, .hc-img .dur-badge, .cs-img .dur-badge{ bottom:6px !important; right:6px !important; }
+/* image boxes must be positioning contexts */
+.vc-img, .th, .hc-img, .cs-img{ position:relative !important; }
+/* grid cards, carousel, history — same bottom-right */
+.vc-img .dur-badge,
+.th .dur-badge,
+.hc-img .dur-badge,
+.cs-img .dur-badge{
+  bottom:6px !important;
+  right:6px !important;
+  top:auto !important;
+  left:auto !important;
+}

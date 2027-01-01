@@ -160,7 +160,7 @@
       if (sec) p.push(sec);
     }
     if (it.year) p.push(it.year);
-    if (it.duration) p.push(it.duration);
+    /* duration only on thumbnail badge, not in meta */
     var gd = genreDisplay(it);
     if (gd) p.push(gd);
     var q = quality(it);
@@ -178,7 +178,7 @@
     var sec = sectionLabel(it);
     var rest = [];
     if (it.year) rest.push(it.year);
-    if (it.duration) rest.push(it.duration);
+    /* duration only on thumbnail badge, not in meta */
     var gd = genreDisplay(it);
     if (gd) rest.push(gd);
     var q = quality(it);
@@ -658,7 +658,7 @@
   }
   function histCard(it) {
     var img = it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<button class="hcard" type="button" data-id="' + esc(it.id) + '"><span class="hc-img" style="background:' + grad(it) + '">' + img + '</span><span class="hc-t">' + esc(it.title) + '</span></button>';
+    return '<button class="hcard" type="button" data-id="' + esc(it.id) + '"><span class="hc-img" style="background:' + grad(it) + '">' + img + durBadge(it) + '</span><span class="hc-t">' + esc(it.title) + '</span></button>';
   }
 
   // ---- hero ----
